@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo | Ideas y Construcciones</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+ <header>
+    <div class="header-contenido">
+      <img src="img/logo.png" alt="Logo Ideas y Construcciones" class="logo-header">
+      <div class="header-textos">
+        <h1>Ideas y Construcciones</h1>
+        <p>Tu ferretería ideal · Catálogo de productos y precios referenciales</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="filtros">
+      <input type="text" id="buscador" placeholder="Buscar producto (ej. cemento, cable)...">
+      <select id="filtro-categoria">
+        <option value="todas">Todas las categorías</option>
+        <option value="Construcción">Construcción</option>
+        <option value="Electricidad">Electricidad</option>
+        <option value="Herramientas">Herramientas</option>
+      </select>
+    </section>
+
+    <section id="lista-productos" class="grid-productos"></section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "nombre": "Cemento Gris Portland 42.5 kg",
+    "categoria": "Construcción",
+    "unidad": "Saco",
+    "precio": 9.50,
+    "disponible": true
+  },
+  {
+    "id": 2,
+    "nombre": "Cabilla Corrugada 1/2 pulgada (6m)",
+    "categoria": "Construcción",
+    "unidad": "Unidad",
+    "precio": 6.80,
+    "disponible": true
+  },
+  {
+    "id": 3,
+    "nombre": "Cable THW #12 AWG",
+    "categoria": "Electricidad",
+    "unidad": "Metro",
+    "precio": 0.85,
+    "disponible": true
+  },
+  {
+    "id": 4,
+    "nombre": "Martillo de Uña 16 oz Mango de Fibra",
+    "categoria": "Herramientas",
+    "unidad": "Unidad",
+    "precio": 8.00,
+    "disponible": false
+  }
+]
