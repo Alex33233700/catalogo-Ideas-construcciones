@@ -73,6 +73,33 @@ header p {
   font-weight: 500;
 }
 
+.tasa-contenedor {
+  margin-top: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.badge-tasa {
+  display: inline-block;
+  background-color: rgba(15, 23, 42, 0.45);
+  color: #ffffff;
+  border: 1px solid var(--amarillo);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.nota-tasa {
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-style: italic;
+  line-height: 1.3;
+}
+
 main {
   max-width: 1150px;
   margin: 1.75rem auto;
@@ -198,6 +225,7 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 25%;
   transition: transform 0.25s ease;
 }
 
@@ -220,7 +248,13 @@ main {
   border-top: 1px solid #e2e8f0;
   padding-top: 0.75rem;
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.precio-fila-usd {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
 }
 
@@ -238,6 +272,13 @@ main {
   font-size: 0.88rem;
   color: var(--texto-gris);
   font-weight: 600;
+}
+
+.precio-bs {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--texto-gris);
+  margin: 0;
 }
 
 .sin-resultados {
@@ -258,6 +299,10 @@ main {
 
   .header-textos {
     text-align: center;
+  }
+
+  .tasa-contenedor {
+    align-items: center;
   }
 
   .logo-header {

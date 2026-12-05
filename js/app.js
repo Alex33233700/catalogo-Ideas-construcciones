@@ -1,56 +1,119 @@
-// base de datos desde Google Sheets
+// 1. Configuración de fuentes de datos
 const URL_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQXVmccx3csnF8u020PbM6joUzE7cSUInLA5DkVq4AXn_rrJXz32NyE6jv15_ky9saHVOHHJACV4MJQ/pub?gid=0&single=true&output=csv";
+
+// Tasa fija de última instancia (actualízala periódicamente al valor BCV actual)
+const TASA_RESPALDO = 52.50;
+
+// Imagen de respaldo cuando un producto no tiene enlace de foto o falla
+const IMAGEN_RESPALDO = "img/logo.png";
 
 // Referencias a los elementos del HTML (DOM)
 const contenedorProductos = document.getElementById("lista-productos");
 const inputBuscador = document.getElementById("buscador");
 const selectCategoria = document.getElementById("filtro-categoria");
+const indicadorTasa = document.getElementById("indicador-tasa");
 
-// Estado global en memoria para no volver a descargar el CSV al filtrar
+// Estado global: arrancamos de inmediato con la última tasa guardada en caché
 let todosLosProductos = [];
+let tasaActual = parseFloat(localStorage.getItem("ultimaTasaBCV")) || TASA_RESPALDO;
 
-// Función principal que arranca al cargar la página
-async function iniciarCatalogo() {
-  contenedorProductos.innerHTML = `<p class="sin-resultados">Cargando productos desde el inventario...</p>`;
+// Formateo regional de bolívares (ej. 1.245,50)
+function formatearBolivares(monto) {
+  return monto.toLocaleString("es-VE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+// Helper: fetch rápido con corte automático a los 2.5 segundos
+async function fetchRapido(url, ms = 2500) {
+  const controlador = new AbortController();
+  const temporizador = setTimeout(() => controlador.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: controlador.signal });
+    if (!res.ok) throw new Error("Error HTTP");
+    return await res.json();
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
+// 2. Consulta APIs en paralelo (la primera que responda gana) sin frenar la página
+async function actualizarTasaEnSegundoPlano() {
+  // Mostramos de inmediato la tasa en caché para que no diga "Cargando..."
+  indicadorTasa.textContent = `Tasa BCV: Bs. ${formatearBolivares(tasaActual)} (Aprox.)`;
+
+  const consultas = [
+    fetchRapido("https://ve.dolarapi.com/v1/dolares/oficial").then((data) => {
+      const val = parseFloat(data?.promedio ?? data?.venta);
+      if (!val || isNaN(val)) throw new Error("Dato inválido");
+      return val;
+    }),
+    fetchRapido("https://chitty400.github.io/chitty-bcv-api/latest.json").then((data) => {
+      const val = parseFloat(data?.usd?.rate ?? data?.usd ?? data?.promedio);
+      if (!val || isNaN(val)) throw new Error("Dato inválido");
+      return val;
+    })
+  ];
 
   try {
-    const respuesta = await fetch(URL_CSV);
-    if (!respuesta.ok) {
+    // Promise.any toma la respuesta más rápida que tenga éxito
+    const tasaNueva = await Promise.any(consultas);
+
+    if (tasaNueva > 0) {
+      tasaActual = tasaNueva;
+      localStorage.setItem("ultimaTasaBCV", tasaActual.toString());
+      indicadorTasa.textContent = `Tasa BCV: Bs. ${formatearBolivares(tasaActual)} (Aprox.)`;
+      // Si los productos ya estaban dibujados, actualizamos sus precios en Bs. al vuelo
+      if (todosLosProductos.length > 0) {
+        filtrarCatalogo();
+      }
+    }
+  } catch (error) {
+    console.warn("APIs lentas o sin respuesta, manteniendo tasa local:", tasaActual);
+    indicadorTasa.textContent = `Tasa BCV (Ref.): Bs. ${formatearBolivares(tasaActual)} (Aprox.)`;
+  }
+}
+
+// 3. Arranque inmediato: dispara tasa en segundo plano y carga productos directo
+async function iniciarCatalogo() {
+  // Lanzamos la actualización de tasa sin bloquear con "await"
+  actualizarTasaEnSegundoPlano();
+
+  contenedorProductos.innerHTML = `<p class="sin-resultados">Cargando inventario...</p>`;
+
+  try {
+    const respuestaCSV = await fetch(URL_CSV);
+    if (!respuestaCSV.ok) {
       throw new Error("No se pudo conectar con Google Sheets");
     }
 
-    const textoCSV = await respuesta.text();
+    const textoCSV = await respuestaCSV.text();
     const productosCrudos = parsearCSV(textoCSV);
 
-    // Ordenamos por prioridad ascendente (1 primero, luego 2, luego 3)
     todosLosProductos = productosCrudos.sort((a, b) => a.prioridad - b.prioridad);
-
     dibujarProductos(todosLosProductos);
   } catch (error) {
     console.error("Error cargando catálogo:", error);
     contenedorProductos.innerHTML = `
       <div class="sin-resultados">
         <p><strong>No se pudieron cargar los productos.</strong></p>
-        <p>Verifica que el enlace CSV de Google Sheets esté publicado y bien pegado.</p>
+        <p>Verifica tu conexión a internet o el enlace CSV de Google Sheets.</p>
       </div>
     `;
   }
 }
 
-// Convierte el texto plano del CSV en un arreglo de objetos JS
+// 4. Convierte el texto plano del CSV en objetos JS
 function parsearCSV(texto) {
-  // Dividimos por saltos de línea (soporta Windows \r\n y Linux \n)
   const lineas = texto.trim().split(/\r?\n/);
   const productos = [];
 
-  // Empezamos en i = 1 para saltar la fila 0 (los encabezados)
   for (let i = 1; i < lineas.length; i++) {
     const linea = lineas[i].trim();
     if (!linea) continue;
 
-    // Expresión regular para separar por comas respetando textos entre comillas
     const columnas = linea.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-
     const limpiar = (valor) => (valor ? valor.replace(/^"|"$/g, "").trim() : "");
 
     const nombre = limpiar(columnas[0]);
@@ -67,7 +130,7 @@ function parsearCSV(texto) {
   return productos;
 }
 
-// Dibuja las tarjetas en el grid 
+// 5. Dibuja las tarjetas en el grid con imagen de respaldo llena, USD y Bs.
 function dibujarProductos(lista) {
   if (lista.length === 0) {
     contenedorProductos.innerHTML = `
@@ -78,12 +141,10 @@ function dibujarProductos(lista) {
     return;
   }
 
-  // Imagen de respaldo por si algún enlace de foto falla o está vacío
-  const imagenRespaldo = "img/logo.png";
-
   contenedorProductos.innerHTML = lista
     .map((prod) => {
-      const fotoSrc = prod.imagen ? prod.imagen : imagenRespaldo;
+      const precioBs = prod.precio * tasaActual;
+      const fotoSrc = prod.imagen ? prod.imagen : IMAGEN_RESPALDO;
 
       return `
         <article class="tarjeta">
@@ -98,7 +159,7 @@ function dibujarProductos(lista) {
                 src="${fotoSrc}" 
                 alt="${prod.nombre}" 
                 loading="lazy"
-                onerror="this.onerror=null; this.src='${imagenRespaldo}';"
+                onerror="this.onerror=null; this.src='${IMAGEN_RESPALDO}';"
               >
             </div>
 
@@ -106,8 +167,11 @@ function dibujarProductos(lista) {
           </div>
 
           <div class="precio-box">
-            <p class="precio">$${prod.precio.toFixed(2)}</p>
-            <span class="unidad">Ref. USD</span>
+            <div class="precio-fila-usd">
+              <p class="precio">$${prod.precio.toFixed(2)}</p>
+              <span class="unidad">Ref. USD</span>
+            </div>
+            <p class="precio-bs">Aprox. Bs. ${formatearBolivares(precioBs)}</p>
           </div>
         </article>
       `;
@@ -115,7 +179,7 @@ function dibujarProductos(lista) {
     .join("");
 }
 
-// 5. Lógica de filtrado en tiempo real (Buscador + Categoría)
+// 6. Filtrado en tiempo real (Buscador + Categoría)
 function filtrarCatalogo() {
   const textoBusqueda = inputBuscador.value.toLowerCase().trim();
   const categoriaSeleccionada = selectCategoria.value;
