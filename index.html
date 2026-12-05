@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -33,6 +34,67 @@
 
     <section id="lista-productos" class="grid-productos"></section>
   </main>
+
+  <!-- Botón flotante del carrito SIEMPRE visible -->
+  <button type="button" id="btn-carrito-flotante" class="btn-carrito-flotante" aria-label="Ver lista de pedido">
+    <span class="carrito-icono">🛒</span>
+    <span class="carrito-texto">Lista de pedido</span>
+    <span id="carrito-badge" class="carrito-badge">0</span>
+    <span id="carrito-total-pill" class="carrito-total-pill">$0.00</span>
+  </button>
+
+  <!-- Fondo oscuro al abrir la lista -->
+  <div id="overlay-pedido" class="overlay-pedido oculto"></div>
+
+  <!-- Ventana / Drawer de la Lista de pedido -->
+  <aside id="panel-pedido" class="panel-pedido oculto" aria-label="Lista de pedido">
+    <div class="panel-pedido-header">
+      <div class="panel-titulo-grupo">
+        <h2>🛒 Lista de pedido</h2>
+        <span id="pedido-contador-badge" class="pedido-contador-badge">0</span>
+      </div>
+      <div class="panel-header-acciones">
+        <button type="button" id="btn-vaciar-pedido" class="btn-vaciar-lista oculto" title="Vaciar lista">
+          Vaciar
+        </button>
+        <button type="button" id="btn-cerrar-panel" class="btn-cerrar-panel" aria-label="Cerrar lista">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div id="pedido-items-contenedor" class="pedido-items">
+      <p class="pedido-vacio">Tu lista de pedido está vacía. Agrega productos del catálogo para cotizarlos.</p>
+    </div>
+
+    <div class="panel-pedido-footer">
+      <div class="pedido-fila-total">
+        <span>Total Ref. USD:</span>
+        <strong id="pedido-total-usd" class="total-usd-valor">$0.00</strong>
+      </div>
+      <div class="pedido-fila-total">
+        <span>Aprox. en Bs.:</span>
+        <strong id="pedido-total-bs" class="total-bs-valor">Bs. 0,00</strong>
+      </div>
+
+      <p class="pedido-nota-bcv">
+        El monto en Bs. es aproximado y referencial; el precio final puede variar según la tasa BCV vigente al momento de la compra.
+      </p>
+
+      <a
+        id="btn-enviar-whatsapp"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-whatsapp-lateral deshabilitado"
+      >
+        <svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.402L3.1 29.02l6.79-1.78a12.74 12.74 0 0 0 6.114 1.56h.006c7.058 0 12.796-5.74 12.796-12.8 0-3.42-1.332-6.636-3.75-9.054A12.716 12.716 0 0 0 16.004 3.2zm0 23.436h-.004a10.61 10.61 0 0 1-5.41-1.482l-.388-.23-4.03 1.056 1.076-3.928-.252-.402a10.59 10.59 0 0 1-1.626-5.65c0-5.864 4.772-10.636 10.64-10.636 2.84 0 5.51 1.108 7.518 3.116a10.566 10.566 0 0 1 3.116 7.524c0 5.866-4.774 10.632-10.634 10.632zm5.834-7.968c-.32-.16-1.892-.934-2.186-1.04-.292-.106-.506-.16-.72.16-.212.32-.824 1.04-1.01 1.254-.186.212-.372.24-.692.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.896-1.778-2.216-.186-.32-.02-.492.14-.652.144-.142.32-.372.48-.558.16-.186.212-.32.32-.532.106-.214.052-.4-.026-.56-.08-.16-.72-1.734-.986-2.374-.26-.624-.524-.54-.72-.55l-.614-.01c-.214 0-.56.08-.852.4-.294.32-1.12 1.094-1.12 2.668 0 1.574 1.146 3.094 1.306 3.308.16.212 2.256 3.444 5.464 4.83.764.33 1.36.526 1.824.674.766.244 1.464.21 2.016.126.614-.092 1.892-.774 2.158-1.52.266-.748.266-1.388.186-1.52-.08-.134-.292-.214-.612-.374z"/>
+        </svg>
+        <span>Enviar pedido por WhatsApp</span>
+      </a>
+    </div>
+  </aside>
 
   <script src="js/app.js"></script>
 </body>
