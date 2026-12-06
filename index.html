@@ -17,6 +17,9 @@
           <div id="indicador-tasa" class="badge-tasa">Cargando tasa BCV...</div>
           <small class="nota-tasa">* Monto en Bs. aproximado y referencial; el precio final puede variar según la tasa BCV vigente al momento de la compra.</small>
         </div>
+        <div class="ubicacion-header">
+          📍 <span>Centro, Carrera 26 entre calles 40 y 41 · Barquisimeto, Lara</span>
+        </div>
       </div>
     </div>
   </header>
@@ -26,14 +29,26 @@
       <input type="text" id="buscador" placeholder="Buscar producto (ej. cemento, cable)...">
       <select id="filtro-categoria">
         <option value="todas">Todas las categorías</option>
-        <option value="Construcción">Construcción</option>
+        <option value="Cerrajeria y Tornilleria">Cerrajeria y Tornilleria</option>
+        <option value="Construccion">Construccion</option>
         <option value="Electricidad">Electricidad</option>
         <option value="Herramientas">Herramientas</option>
+        <option value="Herreria y Acero">Herreria y Acero</option>
+        <option value="Pinturas y Acabados">Pinturas y Acabados</option>
+        <option value="Plomeria">Plomeria</option>
       </select>
     </section>
 
     <section id="lista-productos" class="grid-productos"></section>
   </main>
+
+  <footer class="footer-tienda">
+    <div class="footer-contenido">
+      <p><strong>Ideas y Construcciones</strong> · Tu ferretería ideal</p>
+      <p>📍 Ubicación: Carrera 26 entre calles 40 y 41, Centro, Barquisimeto, Edo. Lara, Venezuela</p>
+      <p>🕒 Horario de atención: Lunes a Sábado · 8:00 a.m. – 5:00 p.m.</p>
+    </div>
+  </footer>
 
   <!-- Botón flotante del carrito SIEMPRE visible -->
   <button type="button" id="btn-carrito-flotante" class="btn-carrito-flotante" aria-label="Ver lista de pedido">
